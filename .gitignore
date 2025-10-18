@@ -1,37 +1,254 @@
+# ===========================
 # Python
-.venv/
+# ===========================
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
+*.py[cod]
+*$py.class
 *.so
-*.egg
-*.egg-info/
-dist/
+.Python
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# Jupyter
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.python-version
+
+# ===========================
+# Testing & Coverage
+# ===========================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.cache
+
+# ===========================
+# Jupyter Notebook
+# ===========================
 .ipynb_checkpoints/
 *.ipynb
 
-# OS
-.DS_Store
-Thumbs.db
+# ===========================
+# mypy & type checking
+# ===========================
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+.ruff_cache/
 
-# IDE
-.vscode/
+# ===========================
+# Celery
+# ===========================
+celerybeat-schedule
+celerybeat.pid
+
+# ===========================
+# Node.js / Frontend
+# ===========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+
+# Frontend build artifacts
+dist/
+dist-ssr/
+.cache/
+.parcel-cache/
+.next/
+out/
+.nuxt/
+
+# TypeScript
+*.tsbuildinfo
+
+# ESLint & Stylelint
+.eslintcache
+.stylelintcache
+
+# Package manager
+.yarn-integrity
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+
+# ===========================
+# IDEs and Editors
+# ===========================
+.vscode/*
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo
+*.swn
+*~
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+.spyderproject
+.spyproject
+.ropeproject
 
-# Project-specific
-runs/
-out/
+# ===========================
+# Operating Systems
+# ===========================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===========================
+# Docker
+# ===========================
+*.log
+docker-compose.override.yml
+
+# ===========================
+# Database
+# ===========================
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+
+# MySQL dumps
+*.sql.gz
+
+# Redis dumps
+dump.rdb
+appendonly.aof
+
+# ===========================
+# Logs
+# ===========================
 logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===========================
+# Environment & Secrets
+# ===========================
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.staging
+secrets.yaml
+credentials.json
+*.pem
+*.key
+*.crt
+*.csr
+acme.json
+
+# ===========================
+# AnimalTaskSim Project Files
+# ===========================
+# Experiment outputs
+runs/*/
+out/
+outputs/
+results/
+figures/
+plots/
+
+# Training data
 *.ndjson
-*.pt
+*.csv
+*.h5
+*.hdf5
+
+# Trained models
+models/
+checkpoints/
 *.pth
+*.pt
+*.ckpt
+*.safetensors
+*.pkl
+*.pickle
 
 # Archived documentation (kept in docs/archive/)
 CALIBRATION_REPORT.md
@@ -40,12 +257,58 @@ RDM_ENVIRONMENT_ANALYSIS.md
 PUBLICATION_CHECKLIST.md
 BUGFIX_SUMMARY.md
 ARTICLE.md
-
-# Data files
-data/macaque/roitman_pyddm/roitman_rts.csv
-
-# Keep registry
-!runs/registry.json
-!runs/archive/
 docs/ORGANIZATION.md
 docs/FEATURE_HYBRID_IBL.md
+
+# Data files
+data/raw/
+data/processed/
+data/macaque/roitman_pyddm/roitman_rts.csv
+
+# ===========================
+# Keep Essential Files
+# ===========================
+# Keep registry and archive structure
+!runs/.gitkeep
+!runs/registry.json
+!runs/archive/
+
+# Keep example configs
+!.env.example
+!config.example.yaml
+
+# ===========================
+# Temporary & Backup Files
+# ===========================
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+*.old
+*.orig
+
+# ===========================
+# Documentation Build
+# ===========================
+docs/_build/
+docs/_static/
+docs/_templates/
+.doctrees/
+
+# ===========================
+# Monitoring & Profiling
+# ===========================
+.prof
+*.trace
+*.cpuprofile
+prometheus/
+grafana/
+
+# ===========================
+# Misc
+# ===========================
+*.tar.gz
+*.zip
+*.rar
+*.7z

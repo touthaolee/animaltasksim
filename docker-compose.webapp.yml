@@ -1,0 +1,123 @@
+# AnimalTaskSim Web App - Full Stack Docker Compose
+
+services:
+  # FastAPI Backend
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./runs:/app/runs
+      - ./backend:/app/backend  # Development: live reload
+      - ./.env:/app/.env
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=mysql-vibecode
+      - REDIS_HOST=redis-vibecode
+      - ENVIRONMENT=development
+      - DEBUG=true
+    networks:
+      - default
+      - external
+    depends_on:
+      - worker
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Celery Worker
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-worker
+    restart: unless-stopped
+    volumes:
+      - ./runs:/app/runs
+      - ./backend:/app/backend
+      - ./.env:/app/.env
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=mysql-vibecode
+      - REDIS_HOST=redis-vibecode
+      - CELERY_BROKER_URL=redis://redis-vibecode:6379/2
+      - CELERY_RESULT_BACKEND=redis://redis-vibecode:6379/3
+    networks:
+      - default
+      - external
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    command: celery -A backend.app.celery_app worker --loglevel=info --concurrency=2
+
+  # Celery Flower (monitoring)
+  flower:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-flower
+    restart: unless-stopped
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env
+    environment:
+      - CELERY_BROKER_URL=redis://redis-vibecode:6379/2
+    networks:
+      - default
+      - external
+    depends_on:
+      - worker
+    command: celery -A backend.app.celery_app flower --port=5555
+
+  # Frontend (React)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: animaltasksim-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src  # Development: live reload
+      - ./frontend/public:/app/public
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    networks:
+      - default
+    depends_on:
+      - api
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: animaltasksim-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./runs:/usr/share/nginx/html/runs:ro
+    networks:
+      - default
+    depends_on:
+      - api
+      - frontend
+
+networks:
+  default:
+    name: animaltasksim_default
+  external:
+    external: true
+    name: traefik_default  # Connect to existing Traefik network

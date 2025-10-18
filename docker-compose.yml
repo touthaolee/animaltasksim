@@ -1,0 +1,37 @@
+services:
+  animaltasksim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: animaltasksim:latest
+    container_name: animaltasksim
+    
+    # Mount volumes for persistence
+    volumes:
+      # Persist experiment runs
+      - ./runs:/app/runs
+      # Mount source code for development (optional, comment out for production)
+      - ./scripts:/app/scripts
+      - ./agents:/app/agents
+      - ./envs:/app/envs
+      - ./eval:/app/eval
+      - ./animaltasksim:/app/animaltasksim
+    
+    # Interactive mode for running experiments
+    stdin_open: true
+    tty: true
+    
+    # Environment variables
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONHASHSEED=0
+    
+    # Resource limits (adjusted for 2 CPU system)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G

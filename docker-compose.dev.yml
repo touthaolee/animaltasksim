@@ -1,0 +1,145 @@
+# AnimalTaskSim Web App - Development Mode with Traefik
+# Hot-reloading enabled for all services
+
+services:
+  # FastAPI Backend with hot-reload
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-api-dev
+    restart: unless-stopped
+    ports:
+      - "8000:8000"  # Direct port access for dev
+    volumes:
+      - ./runs:/app/runs
+      - ./backend/app:/app/backend/app:ro  # Mount only app code for live reload
+      - ./scripts:/app/scripts:ro
+      - ./agents:/app/agents:ro
+      - ./envs:/app/envs:ro
+      - ./eval:/app/eval:ro
+      - ./.env:/app/.env:ro
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=mysql-vibecode
+      - REDIS_HOST=redis-vibecode
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - PYTHONUNBUFFERED=1
+    networks:
+      - animaltasksim_internal
+      - traefik_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.animaltasksim-api.rule=Host(`vibecodesoftware.com`) && PathPrefix(`/animaltasksim/api`)"
+      - "traefik.http.routers.animaltasksim-api.entrypoints=websecure"
+      - "traefik.http.routers.animaltasksim-api.tls.certresolver=lets-encrypt"
+      - "traefik.http.routers.animaltasksim-api.middlewares=animaltasksim-api-stripprefix"
+      - "traefik.http.middlewares.animaltasksim-api-stripprefix.stripprefix.prefixes=/animaltasksim/api"
+      - "traefik.http.middlewares.animaltasksim-api-stripprefix.stripprefix.forceSlash=false"
+      - "traefik.http.services.animaltasksim-api.loadbalancer.server.port=8000"
+      - "traefik.docker.network=traefik-public"
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/backend/app
+
+  # Celery Worker with auto-reload
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-worker-dev
+    restart: unless-stopped
+    volumes:
+      - ./runs:/app/runs
+      - ./backend/app:/app/backend/app:ro
+      - ./scripts:/app/scripts:ro
+      - ./agents:/app/agents:ro
+      - ./envs:/app/envs:ro
+      - ./eval:/app/eval:ro
+      - ./.env:/app/.env:ro
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=mysql-vibecode
+      - REDIS_HOST=redis-vibecode
+      - PYTHONUNBUFFERED=1
+    networks:
+      - animaltasksim_internal
+      - traefik_default
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    command: watchmedo auto-restart --directory=/app/backend/app --pattern="*.py" --recursive -- celery -A backend.app.celery_app worker --loglevel=info --concurrency=2
+
+  # Celery Flower (monitoring)
+  flower:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: animaltasksim-flower-dev
+    restart: unless-stopped
+    ports:
+      - "5555:5555"  # Direct port access for dev
+    env_file:
+      - .env
+    environment: {}
+    networks:
+      - animaltasksim_internal
+      - traefik_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.animaltasksim-flower.rule=Host(`vibecodesoftware.com`) && PathPrefix(`/animaltasksim/flower`)"
+      - "traefik.http.routers.animaltasksim-flower.entrypoints=websecure"
+      - "traefik.http.routers.animaltasksim-flower.tls.certresolver=lets-encrypt"
+      - "traefik.http.routers.animaltasksim-flower.middlewares=animaltasksim-flower-stripprefix"
+      - "traefik.http.middlewares.animaltasksim-flower-stripprefix.stripprefix.prefixes=/animaltasksim/flower"
+      - "traefik.http.services.animaltasksim-flower.loadbalancer.server.port=5555"
+      - "traefik.docker.network=traefik-public"
+    depends_on:
+      - worker
+    command: celery -A backend.app.celery_app flower --port=5555
+
+  # Frontend with hot-reload (Vite HMR)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: animaltasksim-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"  # Direct port access for dev
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/index.html:/app/index.html
+      - /app/node_modules  # Prevent overwriting node_modules
+    environment:
+      - VITE_API_URL=https://vibecodesoftware.com/animaltasksim/api
+      - VITE_WS_URL=wss://vibecodesoftware.com/animaltasksim/api
+      - NODE_ENV=production
+    networks:
+      - animaltasksim_internal
+      - traefik_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.animaltasksim-frontend.rule=Host(`vibecodesoftware.com`) && PathPrefix(`/animaltasksim`)"
+      - "traefik.http.routers.animaltasksim-frontend.entrypoints=websecure"
+      - "traefik.http.routers.animaltasksim-frontend.tls.certresolver=lets-encrypt"
+      - "traefik.http.services.animaltasksim-frontend.loadbalancer.server.port=5173"
+      - "traefik.docker.network=traefik-public"
+    depends_on:
+      - api
+
+networks:
+  animaltasksim_internal:
+    name: animaltasksim_internal
+    driver: bridge
+  traefik_default:
+    external: true
+    name: traefik-public
